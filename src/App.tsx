@@ -129,12 +129,12 @@ export default function App() {
       <main className="screen">
         <div className="sky-glow" aria-hidden="true" />
         <header className="topbar">
-          <img className="brand-logo" src="/logo/1798124255711.jpg" alt="Logo de FAMILY-LIFE REBIRTH" />
+          <img className="brand-logo" src="/logo/1798124255711.jpg" alt="Logo de FAMILY LIFE REBIRTH" />
           <span className="top-label">SIMULADOR DE VIDA FAMILIAR</span>
         </header>
         <section className="hero">
           <div className="eyebrow"><span className="dot" /> UNA HISTORIA QUE CRECE CONTIGO</div>
-          <h1>FAMILY-LIFE<br /><span>REBIRTH</span></h1>
+          <h1>FAMILY LIFE<br /><span>REBIRTH</span></h1>
           <p className="subtitle">Cada etapa, cada recuerdo,<br />una vida en familia.</p>
           <label className="baby-name-label" htmlFor="baby-name">Nombre de la bebé</label>
           <input id="baby-name" className="baby-name-input" value={nameDraft} onChange={event => setNameDraft(event.target.value)} maxLength={18} placeholder="Escribe su nombre" autoComplete="off" />
@@ -151,7 +151,7 @@ export default function App() {
           <button className="secondary-button" onClick={activateBirthdayReminder}>🎂 Activar recordatorio de cumpleaños</button>
           {birthdayStatus && <p role="status" style={{ maxWidth: 340, margin: '10px auto 0', fontSize: 13, lineHeight: 1.45 }}>{birthdayStatus}</p>}
         </section>
-        <footer className="footer"><span>FAMILY-LIFE REBIRTH</span><span>CONSTRUYENDO RECUERDOS</span></footer>
+        <footer className="footer"><span>FAMILY LIFE REBIRTH</span><span>CONSTRUYENDO RECUERDOS</span></footer>
         {showInfo && <div className="modal-backdrop" role="presentation" onClick={() => setShowInfo(false)}><section className="info-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" onClick={event => event.stopPropagation()}><button className="close-button" onClick={() => setShowInfo(false)} aria-label="Cerrar">×</button><span className="modal-kicker">PRIMERAS ESCENAS JUGABLES</span><h2 id="modal-title">La historia comienza en el hospital y continúa en casa.</h2><p>Explora el hospital y una casa familiar 3D en primera persona. La casa incluye sala, cocina, comedor, dormitorios y una despensa donde puedes guardar las compras.</p><div className="status-line"><span className="status-dot" /> Hospital y casa 3D integrados</div><button className="primary-button modal-button" onClick={() => { setShowInfo(false); startFamily() }}>Entrar al hospital</button></section></div>}
       </main>
       {birthdayButton}
