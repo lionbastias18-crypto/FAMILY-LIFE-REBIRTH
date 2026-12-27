@@ -1,9 +1,9 @@
-# FAMILY-LIFE REBIRTH
+# FAMILY LIFE REBIRTH
 
 Simulador 3D de vida familiar para Android. REBIRTH es la nueva etapa del proyecto: conserva los sistemas, personajes, escenas y progreso existentes mientras incorpora mejoras gráficas 3D y nuevas tecnologías de forma incremental.
 
 ## Identidad del proyecto
-- Nombre del juego: FAMILY-LIFE REBIRTH
+- Nombre del juego: FAMILY LIFE REBIRTH
 - Objetivo de hardware: dispositivos con 6 GB de RAM.
 - Compatibilidad: mantener la base y los sistemas heredados; no reconstruir desde cero.
 - El objetivo de 6 GB de RAM es una referencia de desarrollo y optimización, no un requisito de consumo de memoria.
