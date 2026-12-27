@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Create legacy and adaptive Android launcher icons from the app's official logo."""
+"""Create legacy and adaptive Android launcher icons from the current RENACIMIENTO logo."""
 from pathlib import Path
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE = ROOT / "public/logo/1798124255711.jpg"
+SOURCE = ROOT / "public/logo/1798328744264.jpg"
 RES = ROOT / "android/app/src/main/res"
 BG = (239, 229, 220, 255)
 
@@ -55,4 +55,4 @@ xml = (
 )
 (adaptive / "ic_launcher.xml").write_text(xml, encoding="utf-8")
 (adaptive / "ic_launcher_round.xml").write_text(xml, encoding="utf-8")
-print("Iconos Android generados desde el JPG oficial (legacy + adaptive).")
+print("Iconos Android generados desde el logo RENACIMIENTO (legacy + adaptive).")
