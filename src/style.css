@@ -540,3 +540,42 @@ h1 span { color: #f4bd7e; }
 .license-status{display:inline-block;margin-top:8px;padding:5px 8px;border:1px solid #e5c47a55;border-radius:99px;color:#f0d69b;font-size:9px;font-weight:800}
 .license-note{margin-top:16px;padding:13px;border-left:3px solid #83d5f2;border-radius:8px;background:#ffffff0c;color:#cdd8df;font-size:11px;line-height:1.55}
 @media(max-width:560px){.license-grid{grid-template-columns:1fr}.home-license-button{top:max(164px,calc(env(safe-area-inset-top) + 164px));right:8px;font-size:9px;padding:7px 9px}}
+
+
+/* FAMILY LIFE REBIRTH: user-adjustable home HUD. */
+.home-game .game-hud,
+.home-game .home-calendar-panel,
+.home-game .game-message,
+.home-game .home-room-label,
+.home-game .home-license-button,
+.home-game .home-ui-settings-button,
+.home-game .home-ui-settings,
+.home-game .portrait-dock,
+.home-game .portrait-panel.portrait-panel-open,
+.home-game .family-care-panel:not(.portrait-panel-open),
+.home-game .movement-joystick,
+.home-game .home-hint {
+  zoom: var(--home-ui-scale, 1);
+}
+.home-ui-settings-button {
+  position:absolute; z-index:45; top:max(212px,calc(env(safe-area-inset-top) + 212px)); right:12px;
+  min-height:36px; padding:7px 13px; border:1px solid #d8e7df; border-radius:10px;
+  background:#172b3deF; color:#fff; font-size:12px; font-weight:900; box-shadow:0 4px 14px #14223835;
+}
+.home-ui-settings {
+  position:absolute; z-index:46; top:max(254px,calc(env(safe-area-inset-top) + 254px)); right:12px;
+  width:min(270px,calc(100vw - 24px)); max-height:55dvh; overflow:auto; display:flex; flex-direction:column;
+  gap:11px; padding:13px; border:1px solid #ffffffaa; border-radius:14px;
+  background:#f7faf0f5; color:#34465a; box-shadow:0 8px 28px #14223855; font-size:12px;
+}
+.home-ui-settings>header { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.home-ui-settings>header strong { font-size:11px; letter-spacing:.5px; }
+.home-ui-settings button { min-height:34px; padding:6px 9px; border:1px solid #d5ded8; border-radius:9px; background:#fff; color:#34465a; font-weight:800; }
+.home-ui-settings input[type="range"] { display:block; width:100%; margin-top:8px; accent-color:#4d8190; }
+.home-ui-toggles { display:grid; gap:8px; }
+.home-ui-toggles label { display:flex; align-items:center; gap:7px; }
+.home-ui-toggles input { accent-color:#4d8190; }
+@media(max-width:560px) {
+  .home-ui-settings-button { top:calc(env(safe-area-inset-top) + 158px); right:8px; min-height:32px; padding:5px 10px; }
+  .home-ui-settings { top:calc(env(safe-area-inset-top) + 198px); right:8px; }
+}
