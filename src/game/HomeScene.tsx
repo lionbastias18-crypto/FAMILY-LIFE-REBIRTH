@@ -1606,7 +1606,7 @@ export default function HomeScene({ babyName, onBackToHospital, onGoMarket, onGo
       {uiVisibility.joystick && <div className="movement-joystick" ref={joystickRef} aria-label="Joystick de movimiento" onPointerDown={event=>{joystickPointer.current=event.pointerId;event.currentTarget.setPointerCapture(event.pointerId);updateJoystick(event)}} onPointerMove={updateJoystick} onPointerUp={endJoystick} onPointerCancel={endJoystick}>
         <div className="joystick-thumb" style={{transform:`translate(calc(-50% + ${stick.x}px), calc(-50% + ${stick.y}px))`}} />
       </div>}
-      {uiVisibility.hint && <div className="home-hint">Desliza la pantalla para mirar · Joystick para caminar</div>
+      {uiVisibility.hint && <div className="home-hint">Desliza la pantalla para mirar · Joystick para caminar</div>}
       {uiVisibility.family && <section className={`family-care-panel portrait-panel ${mobilePanel==='family'?'portrait-panel-open':''}`}>
         <header className="portrait-panel-title"><strong>🐾 FAMILIA Y MASCOTAS</strong><button onClick={()=>setMobilePanel(null)}>Cerrar</button></header>
         <header><strong>Estado de las mascotas</strong><button onClick={()=>setFamilyPanel(v=>!v)}>{familyPanel?"Ocultar":"Mostrar"}</button></header>
