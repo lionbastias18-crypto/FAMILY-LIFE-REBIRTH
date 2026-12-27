@@ -143,6 +143,16 @@ export default function HomeScene({ babyName, onBackToHospital, onGoMarket, onGo
   })
   const [familyPanel, setFamilyPanel] = useState(true)
   const [mobilePanel, setMobilePanel] = useState<'inventory'|'family'|'eat'|'baby'|'kitchen'|'posture'|null>(null)
+  const [uiSettingsOpen, setUiSettingsOpen] = useState(false)
+  const [uiScale, setUiScale] = useState(() => {
+    try { const value = Number(localStorage.getItem('family-life-ui-scale-v1')); return Number.isFinite(value) && value >= 0.8 && value <= 1.2 ? value : 1 } catch { return 1 }
+  })
+  const [uiVisibility, setUiVisibility] = useState(() => {
+    const defaults = { calendar: true, family: true, joystick: true, hint: true, licenses: true }
+    try { return { ...defaults, ...JSON.parse(localStorage.getItem('family-life-ui-visibility-v1') || '{}') } } catch { return defaults }
+  })
+  useEffect(() => { try { localStorage.setItem('family-life-ui-scale-v1', String(uiScale)) } catch { /* UI scale remains active for this session. */ } }, [uiScale])
+  useEffect(() => { try { localStorage.setItem('family-life-ui-visibility-v1', JSON.stringify(uiVisibility)) } catch { /* Visibility settings remain active for this session. */ } }, [uiVisibility])
   type DaughterNeeds = { hunger:number; happiness:number; energy:number; thirst:number; hygiene:number; preparedBottle:boolean; mealsPrepared:number }
   const [babyCare, setBabyCare] = useState<DaughterNeeds>(() => { const defaults:DaughterNeeds={hunger:58,happiness:76,energy:82,thirst:90,hygiene:90,preparedBottle:false,mealsPrepared:0}; try { return { ...defaults, ...(JSON.parse(localStorage.getItem('family-life-baby-care-v1') || '{}')) } } catch { return defaults } })
   const [tableMealServed, setTableMealServed] = useState(false)
@@ -1539,22 +1549,36 @@ export default function HomeScene({ babyName, onBackToHospital, onGoMarket, onGo
   }
 
   return (
-    <main className="hospital-game home-game">
+    <main className="hospital-game home-game" style={{ '--home-ui-scale': uiScale } as import('react').CSSProperties}>
       <div className="hospital-view" ref={mountRef} />
       <header className="game-hud">
         <button className="hud-back" onClick={onBackToHospital}>← Hospital</button>
         <div><strong>MI CASA</strong><span>Un hogar para crecer juntos</span></div>
         <button className="hud-back" onClick={onGoMetro}>🚇 Metro</button>
       </header>
-      <button className="home-license-button" onClick={onOpenLicenses}>LICENSE CENTER</button>
+      {uiVisibility.licenses && <button className="home-license-button" onClick={onOpenLicenses}>LICENSE CENTER</button>}
+      <button className="home-ui-settings-button" onClick={() => setUiSettingsOpen(value => !value)} aria-expanded={uiSettingsOpen}>⚙ UI</button>
+      {uiSettingsOpen && <section className="home-ui-settings">
+        <header><strong>AJUSTADOR DE INTERFAZ</strong><button onClick={() => setUiSettingsOpen(false)}>Cerrar</button></header>
+        <label>Tamaño de interfaz · {Math.round(uiScale * 100)}%
+          <input type="range" min="0.8" max="1.2" step="0.05" value={uiScale} onChange={event => setUiScale(Number(event.target.value))} />
+        </label>
+        <div className="home-ui-toggles">
+          {([
+            ['calendar','Calendario y edad'],['family','Panel familia y mascotas'],['joystick','Joystick'],['hint','Consejo de controles'],['licenses','Botón License Center']
+          ] as const).map(([key,label]) => <label key={key}><input type="checkbox" checked={uiVisibility[key]} onChange={event => setUiVisibility(current => ({ ...current, [key]: event.target.checked }))} /> {label}</label>)}
+        </div>
+        <button onClick={() => { setUiScale(1); setUiVisibility({ calendar:true,family:true,joystick:true,hint:true,licenses:true }) }}>Restablecer interfaz</button>
+      </section>}
       <div className="game-message">{message}</div>
       <button className="hud-back" style={{position:'absolute',top:76,right:12,zIndex:25}} onClick={togglePerspective}>{playerPerspective==='mother'?'👧 Jugar como '+babyName:'👩 Volver a mamá'}</button>
       {playerPerspective==='mother' && <button className="hud-back" style={{position:'absolute',top:122,right:12,zIndex:25}} onClick={toggleCameraMode}>{cameraMode==='first'?'🎥 Tercera persona':cameraMode==='third-back'?'↪ Cámara frontal':'👁 Primera persona'}</button>}
-      <section className="home-calendar-panel" style={{position:'absolute',top:76,left:12,zIndex:20,padding:'8px 10px',borderRadius:10,background:'rgba(20,29,38,0.82)',color:'#fff',fontSize:12,lineHeight:1.45,maxWidth:230}}>
+      {uiVisibility.calendar && <section className="home-calendar-panel" style={{position:'absolute',top:76,left:12,zIndex:20,padding:'8px 10px',borderRadius:10,background:'rgba(20,29,38,0.82)',color:'#fff',fontSize:12,lineHeight:1.45,maxWidth:230}}>
         <strong>📅 {formatGameDate(gameCalendar)}</strong>
         <div>🕒 {formatGameTime(gameCalendar.minuteOfDay)}</div>
         <div>🎂 Lion · Cumpleaños: 14 de diciembre</div>
         <div>👧 {babyName} · {gameCalendar.daughterAge} {gameCalendar.daughterAge === 1 ? 'año' : 'años'} · {getDaughterAgeStage(gameCalendar.daughterAge)}</div>
+        <small>Próximo cumpleaños: {GAME_DAYS_PER_YEAR - gameCalendar.daysTowardBirthday} días de juego</small>
         <label style={{display:'block',marginTop:7}}>Velocidad del tiempo
           <select aria-label="Velocidad del tiempo" value={gameSpeed} onChange={event=>setGameSpeed(event.target.value as GameSpeed)} style={{display:'block',width:'100%',marginTop:3}}>
             {Object.entries(GAME_SPEEDS).map(([key,speed])=><option key={key} value={key}>{speed.label}{key===DEFAULT_GAME_SPEED?' · Predeterminada':''}</option>)}
@@ -1562,7 +1586,7 @@ export default function HomeScene({ babyName, onBackToHospital, onGoMarket, onGo
         </label>
         <button onClick={()=>setGameTimePaused(value=>!value)} style={{marginTop:5,width:'100%'}}>{gameTimePaused?'▶ Reanudar tiempo':'Ⅱ Pausar tiempo'}</button>
         {gameCalendar.pendingBirthdayAge !== null && <button onClick={celebrateDaughterBirthday} style={{marginTop:6,width:'100%'}}>🎂 Celebrar cumpleaños</button>}
-      </section>
+      </section>}
       <div className="home-crosshair" aria-hidden="true"><span /></div>
       <div className="home-room-label">SALA · COCINA · COMEDOR · DORMITORIOS · 👶 {babyName}</div>
       <div className={`home-stock portrait-panel ${mobilePanel==='inventory'?'portrait-panel-open':''}`}>
@@ -1579,13 +1603,13 @@ export default function HomeScene({ babyName, onBackToHospital, onGoMarket, onGo
         <small>{soundPackStatus}. Nombra archivos con caminar, caída, pararse, risa o balbuceo para asignarlos automáticamente. Máx. 1,5 MB por archivo.</small>
       </div>
       {pantryOpen && <section className="home-pantry"><header><strong>DESPENSA FAMILIAR</strong><button onClick={() => setPantryOpen(false)}>×</button></header>{HOUSEHOLD_CATALOG.filter(item=>item.category==='food'&&(household.inventory[item.id]??0)>0).map(item=><div key={item.id}><span>{item.name}</span><b>x{household.inventory[item.id]}</b></div>)}{pantryCount===0&&<p>La despensa está vacía. Lleva compras desde la tienda para guardarlas aquí.</p>}</section>}
-      <div className="movement-joystick" ref={joystickRef} aria-label="Joystick de movimiento" onPointerDown={event=>{joystickPointer.current=event.pointerId;event.currentTarget.setPointerCapture(event.pointerId);updateJoystick(event)}} onPointerMove={updateJoystick} onPointerUp={endJoystick} onPointerCancel={endJoystick}>
+      {uiVisibility.joystick && <div className="movement-joystick" ref={joystickRef} aria-label="Joystick de movimiento" onPointerDown={event=>{joystickPointer.current=event.pointerId;event.currentTarget.setPointerCapture(event.pointerId);updateJoystick(event)}} onPointerMove={updateJoystick} onPointerUp={endJoystick} onPointerCancel={endJoystick}>
         <div className="joystick-thumb" style={{transform:`translate(calc(-50% + ${stick.x}px), calc(-50% + ${stick.y}px))`}} />
-      </div>
-      <div className="home-hint">Desliza la pantalla para mirar · Joystick para caminar</div>
-      <section className={`family-care-panel portrait-panel ${mobilePanel==='family'?'portrait-panel-open':''}`}>
+      </div>}
+      {uiVisibility.hint && <div className="home-hint">Desliza la pantalla para mirar · Joystick para caminar</div>
+      {uiVisibility.family && <section className={`family-care-panel portrait-panel ${mobilePanel==='family'?'portrait-panel-open':''}`}>
         <header className="portrait-panel-title"><strong>🐾 FAMILIA Y MASCOTAS</strong><button onClick={()=>setMobilePanel(null)}>Cerrar</button></header>
-        <header><strong>🐾 FAMILIA Y MASCOTAS</strong><button onClick={()=>setFamilyPanel(v=>!v)}>{familyPanel?"Ocultar":"Mostrar"}</button></header>
+        <header><strong>Estado de las mascotas</strong><button onClick={()=>setFamilyPanel(v=>!v)}>{familyPanel?"Ocultar":"Mostrar"}</button></header>
         {familyPanel && <>
           <div className="family-care-row"><span>🐶 Perrito · ánimo</span><b>{petCare.dogMood}%</b></div>
           <div className="family-care-meter"><i style={{width:petCare.dogMood+"%"}}/></div>
@@ -1603,7 +1627,7 @@ export default function HomeScene({ babyName, onBackToHospital, onGoMarket, onGo
           <div className="family-care-actions"><button onClick={feedPets}>🥣 Dar comida</button><button onClick={petDogAction}>🐶 Acariciar perro</button><button onClick={petCatAction}>🐱 Acariciar gato</button><button onClick={grandmaVisit}>👵 Hablar con abuelita</button></div>
           <small>Las mascotas caminan, descansan, reaccionan a tus caricias y van al plato cuando les das comida. Sus cuidados se guardan en este dispositivo.</small>
         </>}
-      </section>
+      </section>}
             <nav className="portrait-dock" aria-label="Controles de casa">
         <button onClick={()=>setMobilePanel(v=>v==='inventory'?null:'inventory')}>🛍️ Casa</button>
         <button onClick={()=>setMobilePanel(v=>v==='baby'?null:'baby')}>👶 Bebé</button>
@@ -1661,7 +1685,6 @@ export default function HomeScene({ babyName, onBackToHospital, onGoMarket, onGo
         <button className="hud-back" onClick={() => window.dispatchEvent(new Event('family-life-toggle-bed'))}>🛏️ Acostarse / levantarse</button>
         <button className="hud-back" onClick={() => window.dispatchEvent(new Event('family-life-toggle-sleep'))}>🌙 Dormir / despertar</button>
         <button className="hud-back" onClick={() => window.dispatchEvent(new Event('family-life-toggle-crouch'))}>↘️ Agacharse / ponerse de pie</button>
-        <button className="hud-back" onClick={() => window.dispatchEvent(new Event('family-life-toggle-baby'))}>👶 Cargar / dejar bebé</button>
         <button className="hud-back" onClick={() => window.dispatchEvent(new Event('family-life-toggle-stroller'))}>🛒 Empujar / estacionar carrito</button>
         <button className="hud-back" onClick={() => window.dispatchEvent(new Event('family-life-pet-pat'))}>🐾 Acariciar mascotas</button>
       </div>
