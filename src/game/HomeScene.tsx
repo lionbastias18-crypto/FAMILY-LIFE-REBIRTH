@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import * as THREE from 'three'
 import { createRapierPlayer, type RapierPlayer } from './rapierPlayer'
-import { advanceGameMinutes, advanceToNextMorning, formatGameDate, formatGameTime, GAME_SPEEDS, DEFAULT_GAME_SPEED, type GameSpeed, getDaughterAgeStage, readGameCalendar, saveGameCalendar, type GameCalendar } from './gameCalendar'
+import { advanceGameMinutes, advanceToNextMorning, formatGameDate, formatGameTime, GAME_SPEEDS, DEFAULT_GAME_SPEED, GAME_DAYS_PER_YEAR, type GameSpeed, getDaughterAgeStage, readGameCalendar, saveGameCalendar, type GameCalendar } from './gameCalendar'
 import { INITIAL_HOUSEHOLD, HOUSEHOLD_CATALOG, unloadShoppingBag, type HouseholdSave } from './householdSystem'
 import { createFamilyBrain, updateFamilyBrain } from './familyAI'
 
@@ -147,7 +147,8 @@ export default function HomeScene({ babyName, onBackToHospital, onGoMarket, onGo
   const [uiScale, setUiScale] = useState(() => {
     try { const value = Number(localStorage.getItem('family-life-ui-scale-v1')); return Number.isFinite(value) && value >= 0.8 && value <= 1.2 ? value : 1 } catch { return 1 }
   })
-  const [uiVisibility, setUiVisibility] = useState(() => {
+  type UiVisibility = { calendar:boolean; family:boolean; joystick:boolean; hint:boolean; licenses:boolean }
+  const [uiVisibility, setUiVisibility] = useState<UiVisibility>(() => {
     const defaults = { calendar: true, family: true, joystick: true, hint: true, licenses: true }
     try { return { ...defaults, ...JSON.parse(localStorage.getItem('family-life-ui-visibility-v1') || '{}') } } catch { return defaults }
   })
@@ -1566,7 +1567,7 @@ export default function HomeScene({ babyName, onBackToHospital, onGoMarket, onGo
         <div className="home-ui-toggles">
           {([
             ['calendar','Calendario y edad'],['family','Panel familia y mascotas'],['joystick','Joystick'],['hint','Consejo de controles'],['licenses','Botón License Center']
-          ] as const).map(([key,label]) => <label key={key}><input type="checkbox" checked={uiVisibility[key]} onChange={event => setUiVisibility(current => ({ ...current, [key]: event.target.checked }))} /> {label}</label>)}
+          ] as const).map(([key,label]) => <label key={key}><input type="checkbox" checked={uiVisibility[key]} onChange={event => setUiVisibility((current: UiVisibility) => ({ ...current, [key]: event.target.checked }))} /> {label}</label>)}
         </div>
         <button onClick={() => { setUiScale(1); setUiVisibility({ calendar:true,family:true,joystick:true,hint:true,licenses:true }) }}>Restablecer interfaz</button>
       </section>}
