@@ -1,26 +1,39 @@
-# FAMILY LIFE
+# FAMILY-LIFE REBIRTH
 
-3D family-life simulation project. The first delivery prioritizes an installable Android foundation.
+Simulador 3D de vida familiar para Android. REBIRTH es la nueva etapa del proyecto: conserva los sistemas, personajes, escenas y progreso existentes mientras incorpora mejoras gráficas 3D y nuevas tecnologías de forma incremental.
 
-## Current technical base
+## Identidad del proyecto
+- Nombre del juego: FAMILY-LIFE REBIRTH
+- Objetivo de hardware: dispositivos con 6 GB de RAM.
+- Compatibilidad: mantener la base y los sistemas heredados; no reconstruir desde cero.
+- El objetivo de 6 GB de RAM es una referencia de desarrollo y optimización, no un requisito de consumo de memoria.
+
+## Base tecnológica
 - React + TypeScript + Vite
-- Three.js reserved for the 3D world
-- Capacitor Android packaging
-- GitHub Actions debug APK workflow
+- Three.js para el mundo 3D
+- Capacitor para Android
+- Rapier disponible para física 3D
+- GitHub Actions para generar el APK de depuración
 
-## Build locally
+## Principios de desarrollo
+- Inspeccionar y reutilizar los sistemas existentes antes de modificarlos.
+- Modernizar progresivamente sin eliminar funcionalidades antiguas.
+- Mantener compatibilidad con el identificador Android existente.
+- Probar cada cambio y no presentar funciones incompletas como terminadas.
+
+## Compilar localmente
 ```bash
 npm install
 npm run build
-npx cap add android
+npx cap sync android
 cd android
 ./gradlew assembleDebug
 ```
 
-## Download the APK from GitHub Actions
-1. Open the repository's **Actions** tab.
-2. Select **Build FAMILY LIFE APK**.
-3. Open the latest successful run.
-4. Download the `FAMILY-LIFE-debug-apk` artifact.
+## Descargar el APK desde GitHub Actions
+1. Abre la pestaña **Actions** del repositorio.
+2. Selecciona **Build FAMILY LIFE APK**.
+3. Abre la ejecución exitosa más reciente.
+4. Descarga el artefacto `FAMILY-LIFE-debug-apk`.
 
-The first APK is a project shell and interface foundation, not the completed game. Gameplay systems will be added and tested incrementally without claiming unfinished features are complete.
+REBIRTH conserva el proyecto anterior y evoluciona su tecnología gradualmente.
