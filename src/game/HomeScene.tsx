@@ -197,7 +197,6 @@ export default function HomeScene({ babyName, onBackToHospital, onGoMarket, onGo
     return ()=>window.clearInterval(timer)
   },[])
   useEffect(() => { localStorage.setItem('family-life-baby-care-v1', JSON.stringify(babyCare)) }, [babyCare])
-  useEffect(() => { localStorage.removeItem('family-life-house-layout-v1'); localStorage.removeItem('family-life-house-additions-v1') }, [])
   const babySound = (kind:'coo'|'giggle'|'cry'|'feed'|'lullaby') => {
     if (!soundEnabledRef.current) return
     const notes:Record<string,number[]> = {coo:[540,680],giggle:[720,880,760],cry:[430,390,450],feed:[520,650],lullaby:[440,392,349]}
